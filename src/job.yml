@@ -1,15 +1,36 @@
 $schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
-code: model
+
+# Path to Source Code
+code: ./src/model
+
+# Command to run training
 command: >-
-  python 
-  --
-  --
+  python train.py
+  --input_csv ${{inputs.training_data}}
+  --target_col label
+  --test_size 0.2
+  --random_state 42
+  --output_dir ${{outputs.model_dir}}
+  --reg_rate${{inputs.reg_rate}}
+
+# Input data
 inputs:
   training_data: 
     type: uri_folder 
-    path: 
-  reg_rate: 0.01
+    path: ./experimentation/data/diabetes-dev.csv
+  reg_rate:
+    type: number
+    default: 0.01
 environment: azureml:AzureML-sklearn-0.24-ubuntu18.04-py37-cpu@latest
-compute: 
-experiment_name: 
-description: 
+
+# Compute target (make sure this exists in your workspace)
+compute: azureml:cpu-cluster
+
+# Experiment metadata
+experiment_name: train-logreg-exp
+description: Train logistic regression model with data split + MLflow autologging
+
+# Outputs
+outputs:
+  model_dir:
+    type: uri_folder
