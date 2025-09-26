@@ -1,36 +1,30 @@
 $schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
 
-# Path to Source Code
-code: ./src/model
+# job.yml lives in src/, so point to the folder that contains train.py
+code: ./model
 
-# Command to run training
-command: >-
+command: >
   python train.py
   --input_csv ${{inputs.training_data}}
   --target_col label
   --test_size 0.2
   --random_state 42
   --output_dir ${{outputs.model_dir}}
-  --reg_rate${{inputs.reg_rate}}
+  --reg_rate ${{inputs.reg_rate}}
 
-# Input data
 inputs:
-  training_data: 
-    type: uri_folder 
-    path: ./experimentation/data/diabetes-dev.csv
-  reg_rate:
-    type: number
-    default: 0.01
-environment: azureml:AzureML-sklearn-0.24-ubuntu18.04-py37-cpu@latest
+  training_data:
+    type: uri_file
+    # job.yml is in src/, data is in experimentation/data at repo root
+    path: ../experimentation/data/<YOUR_CSV_FILENAME>.csv   # <-- put exact name
+  reg_rate: 0.01
 
-# Compute target (make sure this exists in your workspace)
+environment: azureml:AzureML-sklearn-0.24-ubuntu18.04-py37-cpu@latest
 compute: azureml:cpu-cluster
 
-# Experiment metadata
-experiment_name: train-logreg-exp
-description: Train logistic regression model with data split + MLflow autologging
+experiment_name: mslearn-mlops-ch1
+description: Train model with split_data + MLflow autologging
 
-# Outputs
 outputs:
   model_dir:
     type: uri_folder
